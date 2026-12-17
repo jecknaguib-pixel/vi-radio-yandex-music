@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.5-r3 — 2026-12-18
+
+- Patched the base `yandex_radio.asi` 0.1.5: before the link thread waits for
+  the Windows media session, the patch sends the base's own background
+  play/pause command once per state transition. This replaces the external
+  resume watchdog and targets the hang after the radio has been idle.
+- Removed `yandex_radio_resume.asi` from the release archive and repository.
+  The plugin and its source remain available in tag `v0.1.5-r2`.
+- Added `source/basepatch/patch_base.py` (portable generator with SHA-256
+  checks) and `docs/BASE-PATCH.md`.
+- Added an upgrade note: remove the old `yandex_radio_resume.asi` from
+  `plugins` when updating from r2.
+- Rebuilt the release as `VI-Radio-Yandex-Music-0.1.5-r3-RU.zip`.
+- Verification is static (PE, disassembly, pad-plugin signatures); the in-game
+  test is still pending.
+
 ## 0.1.5-r2 — 2026-12-18
 
 - Added `yandex_radio_resume.asi`: when the base mod stays in

@@ -4,6 +4,8 @@
 *.lib
 *.log
 *.pdb
+__pycache__/
+*.pyc
 /build/
 /tmp/
 target/

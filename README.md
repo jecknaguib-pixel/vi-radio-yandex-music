@@ -6,20 +6,19 @@
 
 Добавляет в радио отдельную станцию **Yandex Music** и выводит звук официального приложения Яндекс Музыки для Windows через игровой радиотракт.
 
-**Скачать:** [VI-Radio-Yandex-Music-0.1.5-r2-RU.zip](release/VI-Radio-Yandex-Music-0.1.5-r2-RU.zip) · [GitHub Releases](https://github.com/jecknaguib-pixel/vi-radio-yandex-music/releases/latest) · [Исходники и сборка](docs/DEVELOPMENT.md)
+**Скачать:** [VI-Radio-Yandex-Music-0.1.5-r3-RU.zip](release/VI-Radio-Yandex-Music-0.1.5-r3-RU.zip) · [Исходники и сборка](docs/DEVELOPMENT.md) · [Changelog](CHANGELOG.md)
 
-SHA256 архива: `83507E480973220B270E2C4CED63C57557E2B4C123585D4EF9DB28B1CD667C37`
+SHA256 архива: `9ED74355D60F4408AC58A6E9BB1D16B3BA0F484B302CCEA94419222B93731164`
 
-> Проект основан на [**Yandex-Music-Radio**](https://github.com/MAARRIIK/GTA-VI-Yandex-Music-Radio) (MAARRIIK) и [**VI Spotify Radio**](https://github.com/c4k3ss/GTA-VI-Spotify-Radio) (c4k3ss). В репозитории используется готовый бинарник базового мода v0.1.5; его исходники сюда не входят. Исходники компаньонов и VISE-скрипта лежат в `source/`.
+> Проект основан на [**Yandex-Music-Radio**](https://github.com/MAARRIIK/GTA-VI-Yandex-Music-Radio) (MAARRIIK) и [**VI Spotify Radio**](https://github.com/c4k3ss/GTA-VI-Spotify-Radio) (c4k3ss). В репозитории используется готовый бинарник базового мода v0.1.5; для r3 он пропатчен (см. [docs/BASE-PATCH.md](docs/BASE-PATCH.md)), его исходники сюда не входят. Исходники компаньонов, патч-скрипта и VISE-скрипта лежат в `source/`.
 
 ## Состав архива
 
 | Файл | Назначение |
 | --- | --- |
-| `plugins/yandex_radio.asi` | базовый мод Yandex Music v0.1.5, не пересобирался |
+| `plugins/yandex_radio.asi` | базовый мод Yandex Music v0.1.5 с патчем возврата воспроизведения (см. [docs/BASE-PATCH.md](docs/BASE-PATCH.md)) |
 | `plugins/yandex_radio_orderfix.asi` | возвращает The Vault его название и иконку, даёт Yandex Music собственные название, плитку и порядок станции |
 | `plugins/yandex_radio_pad.asi` | громкость станции кнопками LT/RT (L2/R2) и проверка удержания меню |
-| `plugins/yandex_radio_resume.asi` | автоматически возобновляет воспроизведение, если база сообщает о зависшей паузе Яндекс Музыки при включённом радио и активной игре |
 | `plugins/yandex_radio.toml` | обязательные настройки для разделения The Vault и Yandex Music |
 | `scripts/vi_radio_icon.luau` | скрипт VISE Luau, загружающий плитку станции |
 | `scripts/vi_radio_sunset.png` | плитка «закат» для Yandex Music |
@@ -27,14 +26,15 @@ SHA256 архива: `83507E480973220B270E2C4CED63C57557E2B4C123585D4EF9DB28B1CD
 
 ## Что в репозитории
 
-- [release/VI-Radio-Yandex-Music-0.1.5-r2-RU.zip](release/VI-Radio-Yandex-Music-0.1.5-r2-RU.zip) — готовый архив для установки и распространения.
+- [release/VI-Radio-Yandex-Music-0.1.5-r3-RU.zip](release/VI-Radio-Yandex-Music-0.1.5-r3-RU.zip) — готовый архив для установки и распространения.
 - [source/orderfix/orderfix.cpp](source/orderfix/orderfix.cpp) — возврат The Vault, отдельный текст и плитка Yandex Music, уникальный порядок станции.
 - [source/padcontrol/pad.cpp](source/padcontrol/pad.cpp) — громкость станции с LT/RT (L2/R2) при удержании меню.
-- [source/resumefix/resume.cpp](source/resumefix/resume.cpp) — автоматическое возобновление Яндекс Музыки по состоянию из лога базового мода.
+- [source/basepatch/patch_base.py](source/basepatch/patch_base.py) — генератор патча базы: добавляет секцию `.patch` с возвратом воспроизведения и проверяет SHA-256.
 - [source/vise/vi_radio_icon.luau](source/vise/vi_radio_icon.luau) — загрузка плитки через VISE Luau.
 - [source/config/yandex_radio.toml](source/config/yandex_radio.toml) — обязательные настройки базового мода.
 - [assets/vi_radio_sunset.png](assets/vi_radio_sunset.png) — плитка станции.
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — как устроены исходники и как их собрать.
+- [docs/BASE-PATCH.md](docs/BASE-PATCH.md) — что делает патч базы, как его собрать и как откатиться.
 
 ## Как это работает
 
@@ -44,7 +44,7 @@ SHA256 архива: `83507E480973220B270E2C4CED63C57557E2B4C123585D4EF9DB28B1CD
 - Мод получает звук официального приложения Яндекс Музыки и подаёт его в радиотракт игры. Приложение при этом приглушается, чтобы звук не шёл дважды. При выходе из игры громкость приложения возвращается.
 - Название трека и команды «следующий/предыдущий» берутся из медиасессии Windows, которую создаёт Яндекс Музыка. Мод не скачивает музыку и не обходит подписку или DRM приложения.
 - Звук подчиняется игровой громкости радио и затухает с расстоянием, как у штатной станции.
-- Если Яндекс Музыка перестаёт отвечать на команды медиасессии, `yandex_radio_resume.asi` замечает в логе базового мода `ours=true radio_on=true game_paused=false yandex=paused`, ненадолго переключается на окно Яндекс Музыки, нажимает её стандартную горячую клавишу Play/Pause (K) и возвращает фокус в игру.
+- Если Яндекс Музыка перестаёт отвечать на команды медиасессии после простоя, это исправляет патч базового `yandex_radio.asi`: в начале тика link-потока, до обращения к медиа-сессии Windows, он один раз на переключение отправляет штатную background-команду play/pause. Фокус не переключается, клавиша K не используется. Подробности — [docs/BASE-PATCH.md](docs/BASE-PATCH.md).
 
 ### Заменяет ли мод другую станцию?
 
@@ -56,6 +56,7 @@ SHA256 архива: `83507E480973220B270E2C4CED63C57557E2B4C123585D4EF9DB28B1CD
 
 ## Что изменено в этом комплекте
 
+- `yandex_radio.asi`: в базу v0.1.5 добавлен патч возврата воспроизведения. Он вызывается в начале тика link-потока, до обращения к медиа-сессии Windows, и один раз на переключение отправляет штатную background-команду play/pause. Фокус приложения не переключается, горячая клавиша K не нужна. Подробности — [docs/BASE-PATCH.md](docs/BASE-PATCH.md).
 - `yandex_radio_orderfix.asi`:
   - восстанавливает текст The Vault после базового мода и не позволяет ему остаться с названием «Yandex Music»;
   - выдаёт Yandex Music собственный текстовый объект с названием станции;
@@ -67,15 +68,8 @@ SHA256 архива: `83507E480973220B270E2C4CED63C57557E2B4C123585D4EF9DB28B1CD
   - LT/RT (L2/R2) меняют громкость станции шагом 10% с повтором при удержании;
   - громкость срабатывает **только при удержании меню радио**: D-pad влево на геймпаде, Q/CapsLock в машине или стрелка влево пешком;
   - исправлена первая версия плагина, которая ошибочно считала состояние `1` (контекст «в машине») открытым меню и меняла громкость без удержания.
-- `yandex_radio_resume.asi`:
-  - следит за `yandex_radio.log` и срабатывает только на точное состояние `ours=true radio_on=true game_paused=false yandex=paused`;
-  - не срабатывает при выключенном радио, паузе игры, строках `waiting for Yandex media session` и `(idle)`;
-  - выжидает 2,5 с, чтобы не реагировать на обычную короткую паузу при смене трека;
-  - на время нажатия переключает фокус на Яндекс Музыку, отправляет K как скан-код (раскладка не важна) и возвращает фокус в игру;
-  - за одну паузу делает до трёх попыток с интервалом 15 с;
-  - не патчит игру и не читает её память — только лог и окно приложения.
 
-Базовый `yandex_radio.asi` не пересобирался: это тот же бинарник 0.1.5, все исправления и автоматическое возобновление вынесены в отдельные ASI.
+Внешний watchdog `yandex_radio_resume.asi` из r2 больше не поставляется: его заменил патч базы. Исходник watchdog остаётся в теге `v0.1.5-r2`. Версия базы по-прежнему 0.1.5; исходники базового мода в репозиторий не входят.
 
 ## Требования
 
@@ -83,7 +77,6 @@ SHA256 архива: `83507E480973220B270E2C4CED63C57557E2B4C123585D4EF9DB28B1CD
 - Cборка 1.0.2.1, запущенная через любой форк на базе Larp с загрузчиком VISE. Проверено на VISE 0.7.1 и форка vodka.
 - VISE с `vise-luau.asi` для плитки станции. Без Luau станция работает, но плитка остаётся штатной.
 - Официальное приложение Яндекс Музыки для Windows. Если приложению нужна подписка, она должна быть активной.
-- В Яндекс Музыке должна быть включена стандартная горячая клавиша Play/Pause — **K**. Плагин `yandex_radio_resume.asi` отправляет именно её.
 - Перед запуском игры хотя бы раз запустите воспроизведение в Яндекс Музыке: Windows должна создать медиасессию. Трек можно поставить на паузу.
 - Для кнопок LT/RT — геймпад Xbox/XInput или DualSense (USB/Bluetooth). DualSense читается напрямую, если он не эмулируется как XInput.
 - Не держите рядом мод VI Spotify Radio или другой мод, добавляющий станцию в тот же слот.
@@ -92,17 +85,16 @@ SHA256 архива: `83507E480973220B270E2C4CED63C57557E2B4C123585D4EF9DB28B1CD
 
 1. Полностью закройте игру и лаунчер.
 2. Установите VISE https://github.com/letilav0/VISE и распакуйте архив в корень VISE — папку, где лежат `vise_core.dll`, `plugins` и `scripts`. Папки `plugins` и `scripts` из архива должны слиться с существующими.
-3. Если раньше стояла другая версия этой сборки, замените файлы с теми же именами. Старые логи можно не удалять.
+3. Если раньше стояла другая версия этой сборки, замените файлы с теми же именами. Если стояла 0.1.5-r2, дополнительно удалите из `plugins` файл `yandex_radio_resume.asi` (и при желании старый `yandex_radio_resume.log`): в r3 он больше не нужен. Старые логи можно не удалять.
 4. Проверьте, что в `plugins` лежат:
    - `yandex_radio.asi`
    - `yandex_radio_orderfix.asi`
    - `yandex_radio_pad.asi`
-   - `yandex_radio_resume.asi`
    - `yandex_radio.toml`
 5. Проверьте, что в `scripts` лежат:
    - `vi_radio_icon.luau`
    - `vi_radio_sunset.png`
-6. Не переименовывайте `yandex_radio.asi`: `yandex_radio_pad.asi` ищет его по имени и проверяет, что это сборка 0.1.5.
+6. Не переименовывайте `yandex_radio.asi`: `yandex_radio_pad.asi` ищет его по имени и проверяет, что это сборка 0.1.5. В r3 это пропатченная база; не заменяйте её оригиналом 0.1.5 из другого источника, иначе фикс не будет работать.
 7. Запустите Яндекс Музыку, включите воспроизведение и поставьте на паузу.
 8. Запустите игру через VISE. Первый запуск мода может занять 30–40 секунд: он ждёт готовности радиоинтерфейса игры.
 9. Откройте меню радио и выберите в конце списка **Yandex Music** с плиткой «закат».
@@ -148,10 +140,9 @@ SHA256 архива: `83507E480973220B270E2C4CED63C57557E2B4C123585D4EF9DB28B1CD
 
 Обычно достаточно открыть логи в папке `plugins`:
 
-- `yandex_radio.log` — базовый мод: `custom station inserted at wheel slot 22; count 141->142`, строка версии `(Yandex Music v0.1.5)`.
+- `yandex_radio.log` — базовый мод: `custom station inserted at wheel slot 22; count 141->142`, строка версии `(Yandex Music v0.1.5)`. При возврате на станцию после простоя в логе могут появляться строки `background: Yandex window ...`; если остаётся `waiting for the Yandex media session`, значит, патч не сработал — пришлите лог.
 - `yandex_radio_restore.log` — исправления: `label: The Vault text restored ... now 'The Vault'` и `icon: custom row ... -> VISE picture ...`.
 - `yandex_radio_pad.log` — геймпад: `yandex_radio.asi v0.1.5 found`, `radio menu held`, затем `LT/RT station volume ...`.
-- `yandex_radio_resume.log` — сторожевая служба: `resume: started`; при срабатывании — `resume: sending K` и `resume: sent Yandex Music Play/Pause hotkey ...`; если медиасессия ещё не готова — `resume: base mod is waiting for the Yandex media session`.
 - `vise.log` — загрузка плагинов и строка `vi_radio_icon: loaded 0x...`.
 
 Логи дописываются между запусками, а `yandex_radio_state.json` перезаписывается при каждом запуске. Если станция уже была выбрана, а треки не переключаются, проверьте, что игра в фокусе и в логе есть `sent next song`.
@@ -185,13 +176,13 @@ SHA256 архива: `83507E480973220B270E2C4CED63C57557E2B4C123585D4EF9DB28B1CD
 - Если базовый мод обновлён до другой сборки, компаньон откажется с ней работать и напишет `is not the supported v0.1.5 build`.
 - Xbox-геймпад должен определяться как XInput. DualSense при наличии XInput-эмулятора работает как XInput-геймпад.
 
-**Музыка не возобновляется автоматически после паузы**
+**После возврата на станцию музыка не возобновляется**
 
-- Убедитесь, что `yandex_radio_resume.asi` лежит в `plugins` и загружается: в `vise.log` должна быть строка `loaded plain ASI 'yandex_radio_resume.asi'`, а в `yandex_radio_resume.log` — `resume: started`.
-- Плагин срабатывает только когда окно игры в фокусе, радио включено (`radio_on=true`) и игра не на паузе (`game_paused=false`). Если вы в этот момент были в другом окне, он дождётся возвращения в игру и повторит попытку.
-- Проверьте, что в Яндекс Музыке стандартная горячая клавиша Play/Pause — **K**. Если вы меняли её, верните K.
-- Если в `yandex_radio.log` есть `waiting for Yandex media session` или `(idle)`, плагин намеренно не нажимает клавишу: медиасессия ещё не готова. После появления `yandex=paused` он начнёт отсчёт заново.
-- Если после трёх попыток в логе появилось `giving up for this pause episode`, нажмите Play в Яндекс Музыке вручную или переключите радио.
+- Убедитесь, что используется `yandex_radio.asi` из r3 (пропатченная база 0.1.5), а старый `yandex_radio_resume.asi` из r2 удалён из `plugins`.
+- Проверьте SHA-256 файла: у оригинальной непропатченной базы 0.1.5 хеш `EDE03BA8C10260523158DFD290AE233DFD2972B7DD560480A8CE65C47E21AAC5`, у пропатченной из r3 — `8A420B50AD30AFF63CD8945A62A11F412775C41EDBCC6673A35941DCA5FC6219`.
+- Если в `yandex_radio.log` при возврате на станцию остаётся `link: ... waiting for the Yandex media session`, пришлите лог: это значит, что патч не сработал.
+- Клавишу K включать не нужно: патч отправляет `WM_APPCOMMAND` через background-механизм базы.
+- Убедитесь, что Яндекс Музыка запущена и её медиасессия существует (перед запуском игры хотя бы раз включите трек).
 
 **F выходит из машины**
 
@@ -208,17 +199,17 @@ F = tap:HUD_QUICK_SELECT_AUDIO_VOLUME_CYCLE
 ## Удаление
 
 1. Закройте игру.
-2. Удалите из `plugins`: `yandex_radio.asi`, `yandex_radio_orderfix.asi`, `yandex_radio_pad.asi`, `yandex_radio_resume.asi`, `yandex_radio.toml`.
+2. Удалите из `plugins`: `yandex_radio.asi`, `yandex_radio_orderfix.asi`, `yandex_radio_pad.asi`, `yandex_radio.toml`.
 3. Удалите из `scripts`: `vi_radio_icon.luau`, `vi_radio_sunset.png`.
-4. При желании удалите созданные модом логи и файлы состояния: `yandex_radio.log`, `yandex_radio_restore.log`, `yandex_radio_pad.log`, `yandex_radio_resume.log`, `yandex_radio_state.json`, `yandex_radio_level.txt`, `yandex_radio_portable_level.txt`.
+4. При желании удалите созданные модом логи и файлы состояния: `yandex_radio.log`, `yandex_radio_restore.log`, `yandex_radio_pad.log`, `yandex_radio_state.json`, `yandex_radio_level.txt`, `yandex_radio_portable_level.txt`. Если обновлялись с r2, можно удалить и старый `yandex_radio_resume.log`.
 
-Если оставить `yandex_radio.asi` без компаньонов, проблема с названием/иконкой The Vault может вернуться. Для полного удаления убирайте все четыре ASI.
+Если оставить `yandex_radio.asi` без компаньонов, проблема с названием/иконкой The Vault может вернуться. Для полного удаления убирайте все три ASI.
 
 ## Авторство и лицензия
 
-- База: [**Yandex-Music-Radio**](https://github.com/MAARRIIK/GTA-VI-Yandex-Music-Radio) (MAARRIIK), версия 0.1.5. Используется готовый бинарник базового мода; его исходники в этот репозиторий не включены.
+- База: [**Yandex-Music-Radio**](https://github.com/MAARRIIK/GTA-VI-Yandex-Music-Radio) (MAARRIIK), версия 0.1.5. Используется готовый бинарник базового мода; для r3 он пропатчен ([docs/BASE-PATCH.md](docs/BASE-PATCH.md)), его исходники в этот репозиторий не включены.
 - Основа проекта: [**Spotify Radio**](https://github.com/c4k3ss/GTA-VI-Spotify-Radio) от c4k3ss. Базовый код распространяется по лицензии MIT; текст — в [licenses/VI-Spotify-Radio-MIT.txt](licenses/GTA-VI-Spotify-Radio-MIT.txt).
-- Исходники компаньонов, VISE-скрипта и документация этого репозитория — © jecknaguib-pixel, лицензия MIT (`LICENSE`).
-- Готовые бинарники компаньонов собраны под точную сборку базы 0.1.5: `orderfix` и `pad` используют её смещения, `resumefix` — формат её строк `link:`. Для другой версии нужна адаптация.
-- См. также `THIRD_PARTY_NOTICES.md`.
+- Исходники компаньонов, патч-скрипта, VISE-скрипта и документация этого репозитория — © jecknaguib-pixel, лицензия MIT (`LICENSE`).
+- Патч базы и компаньоны рассчитаны на точную сборку 0.1.5: `orderfix` и `pad` используют её смещения, `patch_base.py` — байты и SHA-256 исходной базы. Для другой версии нужна адаптация.
+- См. также [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - Мод не связан с Яндексом или Rockstar Games. GTA VI и её оформление принадлежат их правообладателям.
