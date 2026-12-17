@@ -23,8 +23,6 @@ SHA256 архива: `88D6DB43BB32466C8EF96015C9E25C0278694C524B02DA777BAB4899C7
 | `scripts/vi_radio_sunset.png` | плитка «закат» для Yandex Music |
 | `README.md`, `LICENSE`, `SHA256SUMS.txt` | инструкция, лицензия и контрольные суммы |
 
-Логи, состояние и файлы громкости в архив не входят — игра создаёт их при работе.
-
 ## Что в репозитории
 
 - [release/VI-Radio-Yandex-Music-0.1.5-RU.zip](release/VI-Radio-Yandex-Music-0.1.5-RU.zip) — готовый архив для установки и распространения.
