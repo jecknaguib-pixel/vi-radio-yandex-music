@@ -1,10 +1,10 @@
-# VI Radio — Yandex Music Edition 0.1.5
+# VI Radio — Yandex Music Edition
 
 <p align="center"><img src="assets/vi_radio_sunset.png" width="168" alt="Плитка Yandex Music"></p>
 
 **Комплект для 1.0.2.1 на любые форки на базе Larp + VISE**
 
-Добавляет в радио отдельную станцию **Yandex Music** и выводит звук официального приложения Яндекс Музыки для Windows через игровой радиотракт. Версия 0.1.5 дополнена исправлениями The Vault, отдельной иконкой станции, управлением громкостью с геймпада и автоматическим возобновлением воспроизведения Яндекс Музыки (ревизия r2).
+Добавляет в радио отдельную станцию **Yandex Music** и выводит звук официального приложения Яндекс Музыки для Windows через игровой радиотракт.
 
 **Скачать:** [VI-Radio-Yandex-Music-0.1.5-r2-RU.zip](release/VI-Radio-Yandex-Music-0.1.5-r2-RU.zip) · [GitHub Releases](https://github.com/jecknaguib-pixel/vi-radio-yandex-music/releases/latest) · [Исходники и сборка](docs/DEVELOPMENT.md)
 
