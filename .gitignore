@@ -1,0 +1,9 @@
+*.asi
+*.dll
+*.exp
+*.lib
+*.log
+*.pdb
+/build/
+/tmp/
+target/

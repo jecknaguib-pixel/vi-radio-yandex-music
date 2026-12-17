@@ -1,0 +1,8 @@
+﻿# Yandex Music radio companion:
+#   yandex_radio_orderfix.asi restores The Vault's own label and icon, keeps
+#   the custom station order unique, and gives the custom station its icon
+#   from VISE picture "vi_radio_sunset" (scripts\vi_radio_icon.luau).
+# The mod itself must not touch The Vault's icon slot or rename its text.
+custom_icon = false
+album_art = false
+icon_overlay = false
