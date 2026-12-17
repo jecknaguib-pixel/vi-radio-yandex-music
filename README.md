@@ -6,7 +6,7 @@
 
 Добавляет в радио отдельную станцию **Yandex Music** и выводит звук официального приложения Яндекс Музыки для Windows через игровой радиотракт.
 
-**Скачать:** [VI-Radio-Yandex-Music-0.1.5-r3-RU.zip](release/VI-Radio-Yandex-Music-0.1.5-r3-RU.zip) · [Исходники и сборка](docs/DEVELOPMENT.md) · [Changelog](CHANGELOG.md)
+**Скачать:** [VI-Radio-Yandex-Music-0.1.5-r3-RU.zip](release/VI-Radio-Yandex-Music-0.1.5-r3-RU.zip) · [GitHub Releases](https://github.com/jecknaguib-pixel/vi-radio-yandex-music/releases/latest) · [Исходники и сборка](docs/DEVELOPMENT.md) · [Changelog](CHANGELOG.md)
 
 SHA256 архива: `9ED74355D60F4408AC58A6E9BB1D16B3BA0F484B302CCEA94419222B93731164`
 
