@@ -4,12 +4,12 @@
 
 **Комплект для 1.0.2.1 на любые форки на базе Larp + VISE**
 
-Добавляет в радио GTA VI отдельную станцию **Yandex Music** и выводит звук официального приложения Яндекс Музыки для Windows через игровой радиотракт. Версия 0.1.5 дополнена исправлениями The Vault, отдельной иконкой станции и управлением громкостью с геймпада.
+Добавляет в радио отдельную станцию **Yandex Music** и выводит звук официального приложения Яндекс Музыки для Windows через игровой радиотракт. Версия 0.1.5 дополнена исправлениями The Vault, отдельной иконкой станции и управлением громкостью с геймпада.
 
 **Скачать:** [VI-Radio-Yandex-Music-0.1.5-RU.zip](release/VI-Radio-Yandex-Music-0.1.5-RU.zip) · [GitHub Releases](https://github.com/jecknaguib-pixel/vi-radio-yandex-music/releases/latest) · [Исходники и сборка](docs/DEVELOPMENT.md)  
 SHA256 архива: `88D6DB43BB32466C8EF96015C9E25C0278694C524B02DA777BAB4899C7282B66`
 
-> Проект основан на [**GTA-VI-Yandex-Music-Radio**](https://github.com/MAARRIIK/GTA-VI-Yandex-Music-Radio) (MAARRIIK) и [**GTA VI Spotify Radio**](https://github.com/c4k3ss/GTA-VI-Spotify-Radio) (c4k3ss). В репозитории используется готовый бинарник базового мода v0.1.5; его исходники сюда не входят. Исходники компаньонов и VISE-скрипта лежат в `source/`.
+> Проект основан на [**Yandex-Music-Radio**](https://github.com/MAARRIIK/GTA-VI-Yandex-Music-Radio) (MAARRIIK) и [**VI Spotify Radio**](https://github.com/c4k3ss/GTA-VI-Spotify-Radio) (c4k3ss). В репозитории используется готовый бинарник базового мода v0.1.5; его исходники сюда не входят. Исходники компаньонов и VISE-скрипта лежат в `source/`.
 
 ## Состав архива
 
@@ -69,16 +69,16 @@ SHA256 архива: `88D6DB43BB32466C8EF96015C9E25C0278694C524B02DA777BAB4899C7
 ## Требования
 
 - Windows 11 x64.
-- GTA VI, сборка 1.0.2.1 (Xbox Series), запущенная через Vodka с загрузчиком VISE. Проверено на VISE 0.7.1.
+- Cборка 1.0.2.1, запущенная через любой форк на базе Larp с загрузчиком VISE. Проверено на VISE 0.7.1 и форка vodka.
 - VISE с `vise-luau.asi` для плитки станции. Без Luau станция работает, но плитка остаётся штатной.
 - Официальное приложение Яндекс Музыки для Windows. Если приложению нужна подписка, она должна быть активной.
 - Перед запуском игры хотя бы раз запустите воспроизведение в Яндекс Музыке: Windows должна создать медиасессию. Трек можно поставить на паузу.
 - Для кнопок LT/RT — геймпад Xbox/XInput или DualSense (USB/Bluetooth). DualSense читается напрямую, если он не эмулируется как XInput.
-- Не держите рядом GTA VI Spotify Radio или другой мод, добавляющий станцию в тот же слот.
+- Не держите рядом мод VI Spotify Radio или другой мод, добавляющий станцию в тот же слот.
 
 ## Установка
 
-1. Полностью закройте игру и лаунчер. В Диспетчере задач не должно оставаться `vodka.exe` и `vodka-launcher.exe`.
+1. Полностью закройте игру и лаунчер.
 2. Установите VISE https://github.com/letilav0/VISE и распакуйте архив в корень VISE — папку, где лежат `vise_core.dll`, `plugins` и `scripts`. Папки `plugins` и `scripts` из архива должны слиться с существующими.
 3. Если раньше стояла другая версия этой сборки, замените файлы с теми же именами. Старые логи можно не удалять.
 4. Проверьте, что в `plugins` лежат:
@@ -148,7 +148,7 @@ SHA256 архива: `88D6DB43BB32466C8EF96015C9E25C0278694C524B02DA777BAB4899C7
 
 - Проверьте в `vise.log`, что загружены `yandex_radio.asi`, `yandex_radio_orderfix.asi` и `yandex_radio_pad.asi`.
 - Убедитесь, что игра — 1.0.2.1, а VISE и его плагины не обновлялись до несовместимой сборки.
-- Уберите GTA VI Spotify Radio или другой мод, использующий тот же слот станции.
+- Уберите VI Spotify Radio или другой мод, использующий тот же слот станции.
 - Запустите Яндекс Музыку, включите любой трек и подождите несколько секунд, затем перезапустите игру.
 - Подождите 30–40 секунд после загрузки: мод ждёт радиоинтерфейс.
 
@@ -194,8 +194,8 @@ F = tap:HUD_QUICK_SELECT_AUDIO_VOLUME_CYCLE
 
 ## Авторство и лицензия
 
-- База: [**GTA-VI-Yandex-Music-Radio**](https://github.com/MAARRIIK/GTA-VI-Yandex-Music-Radio) (MAARRIIK), версия 0.1.5. Используется готовый бинарник базового мода; его исходники в этот репозиторий не включены.
-- Основа проекта: [**GTA VI Spotify Radio**](https://github.com/c4k3ss/GTA-VI-Spotify-Radio) от c4k3ss. Базовый код распространяется по лицензии MIT; текст — в [licenses/GTA-VI-Spotify-Radio-MIT.txt](licenses/GTA-VI-Spotify-Radio-MIT.txt).
+- База: [**Yandex-Music-Radio**](https://github.com/MAARRIIK/GTA-VI-Yandex-Music-Radio) (MAARRIIK), версия 0.1.5. Используется готовый бинарник базового мода; его исходники в этот репозиторий не включены.
+- Основа проекта: [**Spotify Radio**](https://github.com/c4k3ss/GTA-VI-Spotify-Radio) от c4k3ss. Базовый код распространяется по лицензии MIT; текст — в [licenses/VI-Spotify-Radio-MIT.txt](licenses/GTA-VI-Spotify-Radio-MIT.txt).
 - Исходники компаньонов, VISE-скрипта и документация этого репозитория — © jecknaguib-pixel, лицензия MIT (`LICENSE`).
 - Готовые бинарники компаньонов собраны под точную сборку базы 0.1.5. Для другой версии нужна адаптация смещений.
 - См. также `THIRD_PARTY_NOTICES.md`.
