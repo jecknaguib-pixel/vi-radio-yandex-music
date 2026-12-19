@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""Add the media-session resume fix to the base yandex_radio.asi v0.1.5.
+"""Add the media-session resume and volume-ordering fixes to the base yandex_radio.asi v0.1.5.
 
 The patch:
   * injects a jump at RVA 0x326F5, before the link thread waits for the
     Yandex Music Windows media session;
   * appends a small executable section ".patch" at RVA 0x291000;
   * sends the base mod's own background play/pause command once per state
-    transition.
+    transition;
+  * before the "play" background command, calls the base's own inject function
+    (RVA 0x132B0) with the arguments the link loop passes a few instructions
+    later, so Yandex Music's own volume is lowered before playback is resumed
+    (the base loop would lower it after the play command, which caused the
+    loud start when the game picked the audio up late).
 
 It accepts only the exact original v0.1.5 binary and verifies the resulting
 SHA-256. The patched file keeps the version string "(Yandex Music v0.1.5)",
@@ -26,12 +31,14 @@ import struct
 from pathlib import Path
 
 ORIGINAL_SHA256 = "EDE03BA8C10260523158DFD290AE233DFD2972B7DD560480A8CE65C47E21AAC5"
-PATCHED_SHA256 = "8A420B50AD30AFF63CD8945A62A11F412775C41EDBCC6673A35941DCA5FC6219"
+PATCHED_SHA256 = "44FEC5A1D85885FC3CC77FC47E26071A69D62B519754000A7D62197AAC9C10FB"
 
 NEW_RVA = 0x291000
 INJECT_RVA = 0x326F5
 BACK_RVA = 0x326FB
 BG_RVA = 0x497F0
+LOWER_RVA = 0x132B0          # inject(rcx=&state, dl=enable, r8b=radio_on, r9d=ours_playing)
+FLAG_ENABLE_RVA = 0x288A6C   # byte: inject/feeding enabled
 FLAG_PLAY_OFF = 0x200
 FLAG_PAUSE_OFF = 0x201
 SEC_SIZE = 0x400
@@ -140,6 +147,21 @@ def build(src_path: Path, out_path: Path) -> None:
     a.rel32_label(bytes([0x0F, 0x85]), "done")  # jne done
     a.rip32(bytes([0xC6, 0x05]), FLAG_PLAY_OFF, 1)  # mov byte [rip+..], 1
     a.emit(bytes([0x01]))
+
+    # Lower Yandex Music's own volume before the play command is sent.  The
+    # base loop calls inject() at 0x32743 with the same arguments (rcx is the
+    # link frame's state at rbp+0x580, dl = enabled && want, r8b = rbp[0x5bd],
+    # r9d = rbp[0x5bf]); the later call in the same tick hits inject's own
+    # guard and returns without lowering twice.
+    a.rip32(bytes([0x80, 0x3D]), FLAG_ENABLE_RVA - NEW_RVA, 1)  # cmp byte [rip+..], 0
+    a.emit(bytes([0x00]))
+    a.rel32_label(bytes([0x0F, 0x84]), "no_lower")  # je no_lower
+    a.emit(bytes([0x48, 0x8D, 0x8D, 0x80, 0x05, 0x00, 0x00]))  # lea rcx, [rbp+0x580]
+    a.emit(bytes([0xBA, 0x01, 0x00, 0x00, 0x00]))  # mov edx, 1 (enabled && want)
+    a.emit(bytes([0x44, 0x0F, 0xB6, 0x85, 0xBD, 0x05, 0x00, 0x00]))  # movzx r8d, byte [rbp+0x5bd]
+    a.emit(bytes([0x44, 0x0F, 0xB6, 0x8D, 0xBF, 0x05, 0x00, 0x00]))  # movzx r9d, byte [rbp+0x5bf]
+    a.rel32_abs(bytes([0xE8]), LOWER_RVA)  # call inject (lowering)
+    a.label("no_lower")
     a.emit(bytes([0x31, 0xC9]))  # xor ecx, ecx
     a.emit(bytes([0xBA, 0x01, 0x00, 0x00, 0x00]))  # mov edx, 1
     a.rel32_abs(bytes([0xE8]), BG_RVA)  # call background command

@@ -346,8 +346,11 @@ static void fixOrder(uintptr_t r, uintptr_t clone) {
         logf("order: already unique (clone order %x, max stock %x)", current, maxOther);
         return;
     }
-    uint64_t wanted64 = static_cast<uint64_t>(maxOther) + 1000u;
-    uint32_t wanted = wanted64 > 0xFFFFFFFFu ? 0xFFFFFFFFu : static_cast<uint32_t>(wanted64);
+    if (maxOther > 0xFFFFFFFFu - 1000u) {
+        logf("order: stock max order %x is too high to add 1000 without wrapping; left unchanged", maxOther);
+        return;
+    }
+    uint32_t wanted = maxOther + 1000u;
     bool ok = writeU32(static_cast<uintptr_t>(cloneAsset) + AS_ORDER, wanted);
     if (ok) writeU32(r + O_CHANGE, 1);
     logf("order: clone order %x -> %x (max stock %x) write=%d", current, wanted, maxOther, ok ? 1 : 0);
@@ -394,7 +397,11 @@ static void run() {
     logf("started; pid %lu", static_cast<unsigned long>(GetCurrentProcessId()));
 
     uint64_t pid = 0, image = 0, r = 0, clone = 0, label = 0;
-    for (;;) {
+    bool stateReady = false;
+    // The base mod waits 30-40 s for the game radio UI before writing the
+    // state file; give it up to 3 minutes, then leave quietly instead of
+    // polling forever if the base mod is missing or failed to start.
+    for (int attempt = 0; attempt < 720; ++attempt) {
         std::string json;
         if (readFilePart(g_statePath, 64u * 1024u, json)
             && findNumber(json, "pid", pid) && pid == GetCurrentProcessId()
@@ -403,9 +410,14 @@ static void run() {
             && findNumber(json, "clone", clone)
             && findNumber(json, "label", label)
             && image != 0 && r != 0 && clone != 0) {
+            stateReady = true;
             break;
         }
         Sleep(250);
+    }
+    if (!stateReady) {
+        logf("state: timed out waiting for yandex_radio_state.json for this process; nothing changed");
+        return;
     }
     g_image = static_cast<uintptr_t>(image);
     logf("state: image %llx R %llx clone %llx label %llx",

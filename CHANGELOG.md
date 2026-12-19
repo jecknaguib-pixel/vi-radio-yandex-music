@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.1.5-r4 — 2026-12-19
+
+- Base patch (`yandex_radio.asi`): the hook now calls the base's own `inject`
+  lowering routine (`0x1800132B0`) with the same arguments the link loop
+  passes later in the tick, **before** the background play command is sent.
+  Yandex Music's own output is lowered before playback resumes, removing the
+  loud start while the game picks the captured audio up. Patched SHA-256 is
+  now `44FEC5A1D85885FC3CC77FC47E26071A69D62B519754000A7D62197AAC9C10FB`.
+- Added `yandex_radio_autostart.asi` (source `source/autostart/autostart.cpp`):
+  - starts the official Yandex Music app minimized when the game starts and
+    the app is not running; returns focus to the game if the app takes it;
+  - bridges the base mod's `background: Yandex window Play/Pause/Next/Previous`
+    log lines to the Yandex Music Windows media session (SMTC) directly
+    (`TryPlayAsync` / `TryPauseAsync` / `TrySkipNextAsync` /
+    `TrySkipPreviousAsync`), so Spotify/YouTube sessions no longer receive the
+    command when Windows considers them the current player;
+  - when Yandex Music has no media session yet (fresh app start), briefly
+    focuses its window, presses its `K` play/pause hotkey once and returns
+    focus to the game, creating the session; every later command uses SMTC;
+  - once SMTC is ready, neutralizes the base's unhandled `WM_APPCOMMAND`
+    `SendMessageTimeoutW` call (`base+0x49946`) so the command cannot leak to
+    another player. If the plugin is not loaded, the base keeps its previous
+    behavior.
+- `yandex_radio_orderfix.asi`: the wait for `yandex_radio_state.json` is now
+  bounded (3 minutes instead of an endless loop) and the station order
+  arithmetic is guarded against overflow.
+- `yandex_radio_pad.asi`: CapsLock now opens the radio menu gate in a car,
+  as documented (Q or CapsLock).
+- Rebuilt release as `VI-Radio-Yandex-Music-0.1.5-r4-RU.zip`.
+- Verification: static disassembly checks and live component tests of the
+  autostart / SMTC bridge (with a Spotify session present); the in-game run
+  is still pending.
+
 ## 0.1.5-r3 — 2026-12-18
 
 - Patched the base `yandex_radio.asi` 0.1.5: before the link thread waits for

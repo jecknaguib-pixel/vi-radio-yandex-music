@@ -608,7 +608,7 @@ static DWORD WINAPI padThread(LPVOID) {
         const bool dpadLeft = (buttons & BUTTON_DPAD_LEFT) != 0;
         const bool radioKey = dpadLeft
             || (radioStateRead && radioState != 0
-                && (car ? keyDown(KEY_Q) : keyDown(VK_LEFT)));
+                && (car ? (keyDown(KEY_Q) || keyDown(VK_CAPITAL)) : keyDown(VK_LEFT)));
         const bool active = mod.valid && radioStateRead && radioState != 0 && radioKey && front;
         if (active != prevActive) {
             logf("pad: radio menu %s (state=%u car=%u)", active ? "held" : "released",
